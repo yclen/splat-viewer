@@ -7,10 +7,11 @@ Rendering is done by [Spark](https://sparkjs.dev) on top of [three.js](https://t
 ## Run it
 
 Double-click `start.bat` (needs Python), then drag a scan onto the page.
-Or from a terminal in this folder: `python serve.py` and open http://localhost:8123.
+Or from a terminal in this folder: `python serve.py` and open http://localhost:8317.
 `serve.py` is a tiny local server that tells the browser not to cache, so code changes show up on a normal refresh.
+It uses port 8317, and if another program already has that port it says so and stops instead of silently taking over.
 
-A scan placed in a `scans/` folder here can also be opened by URL: `http://localhost:8123/?url=scans/myscan.ply`
+A scan placed in a `scans/` folder here can also be opened by URL: `http://localhost:8317/?url=scans/myscan.ply`
 (`scans/` and splat files are git-ignored).
 
 ## How walking works
