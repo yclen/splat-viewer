@@ -482,6 +482,10 @@ modelFolder.add(guiState, "resetOrientation").name("Reset orientation");
 modelFolder.add(guiState, "recenter").name("Recenter view  (R)");
 modelFolder.add(guiState, "open").name("Open file…  (O)");
 
+// Phones and touch screens: start with the settings collapsed so the scan is visible.
+const isTouch = matchMedia("(pointer: coarse)").matches;
+if (isTouch || window.innerWidth <= 700) gui.close();
+
 // ---------- Keyboard shortcuts ----------
 
 window.addEventListener("keydown", (e) => {
@@ -559,4 +563,6 @@ const SAMPLE = {
 
 const startUrl = new URLSearchParams(location.search).get("url");
 if (startUrl) loadSplat({ url: startUrl, name: decodeURIComponent(startUrl.split("/").pop()) });
-else loadSplat(SAMPLE);
+else loadSplat(SAMPLE).then(() => {
+  if (isTouch && splat) toast("Drag to rotate · Pinch to zoom · Two fingers to pan", 5000);
+});
