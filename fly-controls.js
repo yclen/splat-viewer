@@ -22,6 +22,11 @@ export class FlyControls {
     this.pitch = 0;
     this.keys = new Set();
 
+    // Touch input (set by the on-screen controls). Each axis is -1..1 and analog:
+    // a half-pushed joystick flies at half speed.
+    this.touchMode = false;         // true on phones: taps don't try to lock the pointer
+    this.touchInput = { right: 0, forward: 0, up: 0 };
+
     this._euler = new THREE.Euler(0, 0, 0, "YXZ");
     this._move = new THREE.Vector3();
 
@@ -29,7 +34,7 @@ export class FlyControls {
     window.addEventListener("keyup", (e) => this._onKey(e, false));
     window.addEventListener("blur", () => this.keys.clear());
     this.dom.addEventListener("click", () => {
-      if (this.enabled && !this.isLocked) this.lock();
+      if (this.enabled && !this.touchMode && !this.isLocked) this.lock();
     });
     document.addEventListener("mousemove", (e) => this._onMouseMove(e));
     this.dom.addEventListener("wheel", (e) => this._onWheel(e), { passive: false });
@@ -67,14 +72,16 @@ export class FlyControls {
     this.camera.quaternion.setFromEuler(this._euler);
 
     const k = this.keys;
-    const right = (k.has("KeyD") ? 1 : 0) - (k.has("KeyA") ? 1 : 0);
-    const up = (k.has("KeyE") ? 1 : 0) - (k.has("KeyQ") ? 1 : 0);
-    const back = (k.has("KeyS") ? 1 : 0) - (k.has("KeyW") ? 1 : 0);
+    const t = this.touchInput;
+    const right = (k.has("KeyD") ? 1 : 0) - (k.has("KeyA") ? 1 : 0) + t.right;
+    const up = (k.has("KeyE") ? 1 : 0) - (k.has("KeyQ") ? 1 : 0) + t.up;
+    const back = (k.has("KeyS") ? 1 : 0) - (k.has("KeyW") ? 1 : 0) - t.forward;
 
     // Forward/strafe follow the view direction; up/down is always world-vertical.
+    // Capped at length 1 (not normalized) so partial joystick pushes stay slow.
     this._move.set(right, 0, back).applyQuaternion(this.camera.quaternion);
     this._move.y += up;
-    if (this._move.lengthSq() > 0) this._move.normalize();
+    if (this._move.lengthSq() > 1) this._move.normalize();
 
     let pace = this.speed;
     if (k.has("ShiftLeft") || k.has("ShiftRight")) pace *= this.boost;
@@ -96,8 +103,13 @@ export class FlyControls {
 
   _onMouseMove(e) {
     if (!this.enabled || !this.isLocked) return;
-    this.yaw -= e.movementX * this.lookSensitivity;
-    this.pitch -= e.movementY * this.lookSensitivity;
+    this.look(e.movementX * this.lookSensitivity, e.movementY * this.lookSensitivity);
+  }
+
+  // Turn the view by the given angles in radians (positive = right / down).
+  look(yawDelta, pitchDelta) {
+    this.yaw -= yawDelta;
+    this.pitch -= pitchDelta;
     const limit = Math.PI / 2 - 0.01;
     this.pitch = THREE.MathUtils.clamp(this.pitch, -limit, limit);
   }

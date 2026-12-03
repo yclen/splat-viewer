@@ -2,9 +2,11 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import GUI from "lil-gui";
-import { FlyControls } from "./fly-controls.js";
-import { WalkControls } from "./walk-controls.js";
-import { buildVoxelGrid } from "./voxel-grid.js";
+// ?v= matches the one on main.js in index.html, so a new main.js never pairs with old cached modules.
+import { FlyControls } from "./fly-controls.js?v=4";
+import { WalkControls } from "./walk-controls.js?v=4";
+import { buildVoxelGrid } from "./voxel-grid.js?v=4";
+import { createTouchControls } from "./touch-controls.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 
@@ -70,10 +72,12 @@ const walk = new WalkControls(camera, renderer.domElement, scene);
 const MODES = ["orbit", "fly", "walk"];
 const MODE_LABELS = { orbit: "Orbit", fly: "Fly", walk: "Walk" };
 let mode = "orbit";
+let touchUI = null; // on-screen controls, created on touch devices
 
 function syncModeLabel() {
   guiState.mode = MODE_LABELS[mode];
   $("hud-mode").textContent = MODE_LABELS[mode];
+  touchUI?.sync(mode);
 }
 
 async function setMode(next) {
@@ -485,6 +489,16 @@ modelFolder.add(guiState, "open").name("Open file…  (O)");
 // Phones and touch screens: start with the settings collapsed so the scan is visible.
 const isTouch = matchMedia("(pointer: coarse)").matches;
 if (isTouch || window.innerWidth <= 700) gui.close();
+
+if (isTouch) {
+  touchUI = createTouchControls({
+    fly,
+    canvas: renderer.domElement,
+    setMode,
+    onShowFlyHint: () => toast("Left stick to move · Drag to look · ▲ ▼ to go up and down", 5000),
+  });
+  touchUI.sync(mode);
+}
 
 // ---------- Keyboard shortcuts ----------
 

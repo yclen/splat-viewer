@@ -36,6 +36,34 @@
       #help, #hud { display: none; }
     }
 
+    /* On-screen touch controls (built by touch-controls.js) */
+    .touch-ui .lil-gui.root { --width: 170px; }
+    .touch-ui #toast { top: 68px; }
+    #touch-mode { position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top)); left: 12px;
+      display: flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--panel);
+      box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+    #touch-mode button { min-width: 68px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+      background: transparent; color: var(--text); font: 600 15px system-ui, sans-serif; touch-action: manipulation; }
+    #touch-mode button.on { background: var(--accent); color: #0b1220; }
+
+    #touch-fly { display: none; }
+    #touch-fly.show { display: block; }
+    #touch-fly, #touch-fly * { touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; }
+    #touch-stick { position: fixed; z-index: 3; left: calc(28px + env(safe-area-inset-left));
+      bottom: calc(28px + env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%;
+      background: rgba(20, 22, 26, 0.45); border: 2px solid rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center; }
+    #touch-stick.active { border-color: var(--accent); }
+    #touch-stick .knob { width: 56px; height: 56px; border-radius: 50%; background: rgba(230,232,235,0.85);
+      box-shadow: 0 2px 8px rgba(0,0,0,.4); transition: transform .12s ease-out; pointer-events: none; }
+    #touch-stick.active .knob { transition: none; }
+    #touch-altitude { position: fixed; z-index: 3; right: calc(28px + env(safe-area-inset-right));
+      bottom: calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+    #touch-altitude button { width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.18);
+      background: rgba(20, 22, 26, 0.55); color: var(--text); font-size: 20px; }
+    #touch-altitude button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+
     #drop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       flex-direction: column; gap: 12px; text-align: center; }
     #drop.hidden { display: none; }
@@ -151,6 +179,6 @@
     })();
   </script>
   <!-- Bump ?v= whenever main.js changes, so browsers don't pair new HTML with an old cached script. -->
-  <script type="module" src="./main.js?v=3"></script>
+  <script type="module" src="./main.js?v=4"></script>
 </body>
 </html>
