@@ -279,11 +279,28 @@ function setStatus(text) {
   $("status").textContent = text;
 }
 
+// Loading overlay. fraction 0–1 fills the bar; null shows a sliding "busy" bar.
+function showLoading(title, detail = "", fraction = null) {
+  $("loading").classList.remove("hidden");
+  $("loading-title").textContent = title;
+  $("loading-detail").textContent = detail;
+  const bar = $("loading-fill").parentElement;
+  bar.classList.toggle("indeterminate", fraction === null);
+  $("loading-fill").style.width = fraction === null ? "" : `${Math.min(100, fraction * 100).toFixed(1)}%`;
+}
+
+function hideLoading() {
+  $("loading").classList.add("hidden");
+}
+
+const mb = (n) => (n / 1e6).toFixed(1);
+
 // orientation: quaternion [x, y, z, w] used when none is saved for this file.
 // view: { camera: [x, y, z], target: [x, y, z] } starting orbit view instead of the default framing.
 async function loadSplat({ bytes, url, name, orientation, view }) {
-  $("drop").classList.remove("hidden");
-  setStatus(`Loading ${name}…`);
+  $("drop").classList.add("hidden");
+  setStatus("");
+  showLoading(bytes ? `Preparing ${name}…` : `Downloading ${name}…`);
   const start = performance.now();
   try {
     const mesh = new SplatMesh(
@@ -292,7 +309,13 @@ async function loadSplat({ bytes, url, name, orientation, view }) {
         : {
             url,
             onProgress: (e) => {
-              if (e.lengthComputable) setStatus(`Downloading ${name}… ${Math.round((100 * e.loaded) / e.total)}%`);
+              if (e.lengthComputable && e.total > 0) {
+                const done = e.loaded >= e.total;
+                if (done) showLoading(`Preparing ${name}…`, `${mb(e.total)} MB downloaded`);
+                else showLoading(`Downloading ${name}…`, `${mb(e.loaded)} / ${mb(e.total)} MB`, e.loaded / e.total);
+              } else {
+                showLoading(`Downloading ${name}…`, `${mb(e.loaded)} MB`);
+              }
             },
           },
     );
@@ -337,19 +360,20 @@ async function loadSplat({ bytes, url, name, orientation, view }) {
     $("hud-file").title = name;
     $("hud-splats").textContent = splatCount.toLocaleString();
     $("hud-load").textContent = `${((performance.now() - start) / 1000).toFixed(1)} s`;
-    $("drop").classList.add("hidden");
-    setStatus("");
+    hideLoading();
     if (collisionSettings.show) setCollisionVisible(true);
   } catch (err) {
     console.error(err);
+    hideLoading();
+    $("drop").classList.remove("hidden");
     setStatus(`Couldn't load ${name}: ${err.message ?? err}`);
   }
 }
 
 async function loadFile(file) {
   if (!file) return;
-  setStatus(`Reading ${file.name}…`);
-  $("drop").classList.remove("hidden");
+  $("drop").classList.add("hidden");
+  showLoading(`Reading ${file.name}…`, `${mb(file.size)} MB`);
   const bytes = new Uint8Array(await file.arrayBuffer());
   await loadSplat({ bytes, name: file.name });
 }
