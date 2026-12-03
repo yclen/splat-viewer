@@ -281,10 +281,12 @@ function setStatus(text) {
 
 // Loading overlay. fraction 0–1 fills the bar; null shows a sliding "busy" bar.
 function showLoading(title, detail = "", fraction = null) {
+  $("loading").dataset.started = "1"; // tells the page's safety net the viewer is running
   $("loading").classList.remove("hidden");
   $("loading-title").textContent = title;
   $("loading-detail").textContent = detail;
   const bar = $("loading-fill").parentElement;
+  bar.style.display = "";
   bar.classList.toggle("indeterminate", fraction === null);
   $("loading-fill").style.width = fraction === null ? "" : `${Math.min(100, fraction * 100).toFixed(1)}%`;
 }

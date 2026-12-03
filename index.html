@@ -129,6 +129,23 @@
   <input id="file-input" type="file" accept=".ply,.spz,.splat,.ksplat,.sog,.zip" hidden>
   <div id="crosshair"></div>
 
-  <script type="module" src="./main.js"></script>
+  <!-- Safety net: never leave the loading box up forever. If the viewer script fails,
+       or hasn't taken over the box after 30 s, say so and offer a refresh. -->
+  <script>
+    (function () {
+      function fail(msg) {
+        var box = document.getElementById("loading");
+        if (!box || box.classList.contains("hidden") || box.dataset.started) return;
+        document.getElementById("loading-title").textContent = msg;
+        document.getElementById("loading-fill").parentElement.style.display = "none";
+        document.getElementById("loading-detail").innerHTML =
+          '<a href="" style="color:inherit" onclick="location.reload(true);return false">Refresh the page</a>';
+      }
+      window.addEventListener("error", function () { fail("Couldn't start the viewer"); });
+      setTimeout(function () { fail("The viewer is taking a long time to start"); }, 30000);
+    })();
+  </script>
+  <!-- Bump ?v= whenever main.js changes, so browsers don't pair new HTML with an old cached script. -->
+  <script type="module" src="./main.js?v=2"></script>
 </body>
 </html>
