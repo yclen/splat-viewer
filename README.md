@@ -4,6 +4,9 @@ A browser viewer for Gaussian splat scans (.ply, .spz, .splat, .ksplat, .sog) wi
 In walk mode a little third-person character walks around on the scan, with gravity, jumping and stairs.
 Rendering is done by [Spark](https://sparkjs.dev) on top of [three.js](https://threejs.org); everything else is ours.
 
+**Try it:** https://yclen.github.io/splat-viewer/ opens with a sample scan of a desk with a small robot and an ESP32
+(`samples/table-robot.spz`). Drag your own scan onto the page to view it instead.
+
 ## Run it
 
 Double-click `start.bat` (needs Python), then drag a scan onto the page.

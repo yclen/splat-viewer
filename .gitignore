@@ -6,3 +6,6 @@ scans/
 *.ksplat
 *.sog
 
+
+# Bundled demo scan for the public page
+!samples/*.spz

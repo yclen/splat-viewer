@@ -219,12 +219,12 @@ async function setCollisionVisible(on) {
 const DEFAULT_ORIENTATION = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI, 0, 0));
 const orientKey = (name) => `splat-viewer:orientation:${name}`;
 
-function loadOrientation(name) {
+function loadOrientation(name, fallback) {
   try {
     const saved = JSON.parse(localStorage.getItem(orientKey(name)));
     if (Array.isArray(saved) && saved.length === 4) return new THREE.Quaternion().fromArray(saved);
   } catch {}
-  return DEFAULT_ORIENTATION.clone();
+  return fallback ? new THREE.Quaternion().fromArray(fallback) : DEFAULT_ORIENTATION.clone();
 }
 
 function saveOrientation() {
@@ -279,7 +279,9 @@ function setStatus(text) {
   $("status").textContent = text;
 }
 
-async function loadSplat({ bytes, url, name }) {
+// orientation: quaternion [x, y, z, w] used when none is saved for this file.
+// view: { camera: [x, y, z], target: [x, y, z] } starting orbit view instead of the default framing.
+async function loadSplat({ bytes, url, name, orientation, view }) {
   $("drop").classList.remove("hidden");
   setStatus(`Loading ${name}…`);
   const start = performance.now();
@@ -314,7 +316,7 @@ async function loadSplat({ bytes, url, name }) {
     modelRadius = radius;
     splatCount = count;
     fileName = name;
-    modelRoot.quaternion.copy(loadOrientation(name));
+    modelRoot.quaternion.copy(loadOrientation(name, orientation));
 
     camera.near = radius / 1000;
     camera.far = radius * 200;
@@ -323,6 +325,13 @@ async function loadSplat({ bytes, url, name }) {
     fly.maxSpeed = radius * 20;
     fly.setSpeed(radius * 0.4);
     recenter();
+    if (view) {
+      camera.position.fromArray(view.camera);
+      orbit.target.fromArray(view.target);
+      camera.lookAt(orbit.target);
+      orbit.update();
+      fly.syncFromCamera();
+    }
 
     $("hud-file").textContent = name.length > 24 ? name.slice(0, 22) + "…" : name;
     $("hud-file").title = name;
@@ -513,6 +522,15 @@ renderer.setAnimationLoop((time) => {
 window.viewer = { scene, camera, renderer, walk, fly, step, setMode, get collision() { return collision; } };
 
 // ---------- Startup: ?url=path/to/scan.ply loads a file served next to the page ----------
+// With no ?url, the bundled sample scan loads so the page isn't empty.
+
+const SAMPLE = {
+  url: "samples/table-robot.spz",
+  name: "table-robot.spz",
+  orientation: [0, 0, 0, 1], // already upright, unlike phone .ply exports
+  view: { camera: [-0.58, 1.6, 1.05], target: [-0.58, 0.8, 0.12] },
+};
 
 const startUrl = new URLSearchParams(location.search).get("url");
 if (startUrl) loadSplat({ url: startUrl, name: decodeURIComponent(startUrl.split("/").pop()) });
+else loadSplat(SAMPLE);
